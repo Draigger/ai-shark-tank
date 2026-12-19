@@ -120,8 +120,8 @@ with st.sidebar:
 
 # --- main ---------------------------------------------------------------------
 ui.inject_css()
-ui.show_title("Five investors read your pitch, argue with each other, "
-              "and decide whether to put their money in.")
+ui.show_title("A panel of AI investors reads your pitch, argues it out, "
+              "and decides whether to put their money in.")
 
 if not os.getenv("GROQ_API_KEY"):
     st.error(
