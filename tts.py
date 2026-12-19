@@ -47,7 +47,8 @@ _CSS = """
   background: transparent;
   border: 1px solid var(--st-border-color, rgba(128, 128, 128, 0.4));
   border-radius: var(--st-base-radius, 0.5rem);
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.9rem;
+  min-height: 2.5rem;
   cursor: pointer;
 }
 .tts:hover:not(:disabled) { border-color: var(--st-primary-color); color: var(--st-primary-color); }

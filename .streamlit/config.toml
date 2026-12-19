@@ -1,0 +1,30 @@
+# Pitch to the AI Sharks: "the studio floor" theme.
+# Pale tank-water ground, deep-water ink, petrol actions, a dark green-room sidebar.
+# Cheque green means a shark is in; studio red means out (see ui.py).
+
+[theme]
+base = "light"
+primaryColor = "#0F5C73"
+backgroundColor = "#F3F6F5"
+secondaryBackgroundColor = "#E2EAE8"
+textColor = "#0E2A36"
+borderColor = "#C9D6D3"
+linkColor = "#0F5C73"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap"
+headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap"
+headingFontSizes = ["44px", "28px", "21px", "17px", "15px", "13px"]
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+greenColor = "#17734A"
+redColor = "#B2392B"
+blueColor = "#0F5C73"
+orangeColor = "#9A5B0E"
+
+[theme.sidebar]
+backgroundColor = "#0E2A36"
+secondaryBackgroundColor = "#173A48"
+textColor = "#E6EFEE"
+borderColor = "#2E5566"
+primaryColor = "#2C7C90"

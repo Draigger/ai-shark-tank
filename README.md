@@ -50,6 +50,8 @@ streamlit run app.py      # the web UI — paste any pitch, face the sharks
 | `sample_pitch.txt` | A sample startup pitch (TiffinAI) |
 | `run.py` | CLI runner |
 | `app.py` | Streamlit UI: sample pitch picker, panel picker, custom sharks, results |
+| `ui.py` | The "studio floor" design pieces: show title, the bench/scoreboard, verdict blocks |
+| `.streamlit/config.toml` | Theme: colours, the Archivo typeface, the dark sidebar |
 | `tts.py` | 🔊 Listen buttons — read pitch, verdicts and host aloud in the browser (Web Speech API, free) |
 | `test_offline.py` | Offline tests |
 | `sample_pitches/` | Three pitches that exercise different panel outcomes — see its README |
