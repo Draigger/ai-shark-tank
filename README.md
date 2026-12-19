@@ -4,11 +4,13 @@ The Week 3 project for **Agentic AI for Developers** — a **multi-agent** syste
 startup pitch and a panel of AI investors judges it, reacts to each other, and makes offers.
 
 Built with **LangGraph** + **Groq** (free tier). The panel is orchestrated as a graph:
-`panel → debate → host`.
+`guard → panel → debate → host`.
 
 ## What it demonstrates (Week 3 skills)
-- **Multi-agent systems** — three distinct investor personas (each an "agent" with its own lens)
+- **Multi-agent systems** — five distinct investor personas (each an "agent" with its own lens)
 - **Coordination** — a graph runs them, lets them **react to each other** (the debate round), then a **host** synthesises
+- **Custom agents** — add your own shark from the UI (name, title, what it judges on, style) and pick who sits on the panel
+- **Guardrails** — gibberish, too-short, repeated or prompt-injection input is rejected before the panel runs (rules first, then one LLM check)
 - **Structured output** — each shark returns a typed `Verdict` (stance / offer / reasoning) the UI renders as a card
 
 ## The panel
@@ -17,6 +19,9 @@ Built with **LangGraph** + **Groq** (free tier). The panel is orchestrated as a 
 | **Nikhil** — the Numbers Shark | unit economics, margins, CAC/LTV, valuation |
 | **Veena** — the Visionary | market size, mission, 10x potential |
 | **Sameer** — the Skeptic | risks, competition, why it fails |
+| **Priya** — the Customer Champion | customer pain, demand, retention, distribution |
+| **Arjun** — the Operator | team, execution, operations, scaling, use of funds |
+| **Your own** ✨ | added from the sidebar — up to 3, panel of up to 6 |
 | **Host** | summarises the verdicts and gives the founder a takeaway |
 
 ## Setup
@@ -28,7 +33,7 @@ cp .env.example .env      # paste your free Groq key from https://console.groq.c
 
 ## Run
 ```bash
-python test_offline.py    # personas/schema/formatting (no key)
+python test_offline.py    # personas, custom sharks, guardrail rules (no key)
 python run.py             # judge the bundled sample pitch (TiffinAI)
 python run.py mypitch.txt # judge your own pitch file
 streamlit run app.py      # the web UI — paste any pitch, face the sharks
@@ -37,9 +42,10 @@ streamlit run app.py      # the web UI — paste any pitch, face the sharks
 ## Files
 | File | Role |
 |------|------|
-| `sharks.py` | The three investor personas + the host |
-| `schema.py` | The `Verdict` structured-output schema |
-| `panel.py` | The LangGraph graph: `panel → debate → host` (`run_panel`) |
+| `sharks.py` | The five investor personas, the host, and `make_custom_shark` |
+| `schema.py` | The `Verdict` and `PitchCheck` structured-output schemas |
+| `guardrails.py` | Rejects input that isn't a pitch: rule checks + an LLM gate |
+| `panel.py` | The LangGraph graph: `guard → panel → debate → host` (`run_panel`) |
 | `sample_pitch.txt` | A sample startup pitch (TiffinAI) |
 | `run.py` | CLI runner |
 | `app.py` | Streamlit UI |
