@@ -25,7 +25,7 @@ from sharks import SHARKS, HOST, Shark
 
 load_dotenv(find_dotenv(usecwd=True))
 
-# The same model as Weeks 1, 2 and 4 — one model across the whole course.
+# Default model; override with GROQ_MODEL. It must support Groq's strict structured output.
 MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 
