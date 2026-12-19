@@ -5,6 +5,8 @@ lens, they argue with each other, and then each one decides whether to put money
 real offer if they're in. A host wraps up with where they agreed, where they clashed, and one
 thing to fix next.
 
+**Try it live: https://ai-shark-tank-investor.streamlit.app/**
+
 Built with **Streamlit**, **LangGraph** and **Groq** (runs on Groq's free tier).
 
 ![The app with a pitch ready and five sharks on the bench](docs/screenshots/home.png)
@@ -19,14 +21,13 @@ from the sidebar, up to six at a time.
 ### Verdicts with real offers
 Every shark decides **In** or **Out**. A shark that's in names an offer (amount and equity,
 sometimes shared with another shark). The bench turns into a scoreboard: green nameplates for
-the sharks that are in, each with its offer, and a count at the top ("3 of 6 sharks are in").
+the sharks that are in, each with its offer, and a count at the top ("4 of 6 sharks are in").
 
-![Results: the scoreboard, the host's wrap-up and the start of each shark's reasoning](docs/screenshots/verdict.png)
+![A real run of the TiffinAI sample pitch: the scoreboard, the host's wrap-up and the start of each shark's reasoning](docs/screenshots/verdict.png)
 
 ### A debate round
 After the first take, every shark sees the others' calls and can change its mind or its
-offer before the final verdict, so sharks can react to each other ("I'll put in alongside
-Veena").
+offer before the final verdict, so the sharks react to each other's arguments.
 
 ### The host's wrap-up
 A host sums up where the sharks agreed, where they clashed, and the one thing the founder
@@ -51,7 +52,7 @@ attempts to give the AI instructions are turned away before any shark sees them.
 reason and a list of what a pitch should include. Cheap rule checks run first, so obvious junk
 costs no API calls.
 
-![A gibberish pitch turned away with the reason and what to add](docs/screenshots/guardrail.png)
+![A chai recipe turned away: "The text is a recipe, not a startup pitch"](docs/screenshots/guardrail.png)
 
 ### Read aloud
 🔊 buttons read the pitch, any shark's verdict, the host, or the whole result, using the
