@@ -11,6 +11,7 @@ from guardrails import quick_check
 from schema import PitchCheck, Verdict
 from sharks import SHARKS, HOST, make_custom_shark
 from panel import _after_guard, _format, run_panel
+from tts import speakable
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -80,6 +81,23 @@ def main():
           _after_guard({"guard": PitchCheck(is_pitch=False, reason="x", tips=[])}) != "panel")
     check("graph continues when the guard accepts",
           _after_guard({"guard": PitchCheck(is_pitch=True, reason="x", tips=[])}) == "panel")
+
+
+    print("\nRead-aloud text")
+    cases = {
+        "Rs 50L for 10%": "50 lakh rupees for 10%",
+        "Rs 4cr for 10%": "4 crore rupees for 10%",
+        "₹2.5 crore": "2.5 crore rupees",
+        "the Rs 2-3 lakh upfront cost": "the 2 to 3 lakh rupees upfront cost",
+        "Rs 1,20,000 a year": "120000 rupees a year",
+        "**Offer:** big `deal`": "Offer: big deal",
+        "see [our site](https://x.y)": "see our site",
+        "Revenue grew 3x": "Revenue grew 3x",
+    }
+    for raw, want in cases.items():
+        got = speakable(raw)
+        check(f"speakable({raw!r}) -> {want!r}", got == want)
+    check("speakable of empty text is empty", speakable("") == "" and speakable(None) == "")
 
     print("\n✅ All offline tests passed.")
 

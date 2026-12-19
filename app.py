@@ -3,16 +3,33 @@
 Run:  streamlit run app.py
 Needs GROQ_API_KEY in the environment / .env (free Groq key).
 """
+import glob
 import os
 
 import streamlit as st
 
 from panel import run_panel
 from sharks import FOCUS_MAX, NAME_MAX, SHARKS, STYLE_MAX, TITLE_MAX, make_custom_shark
+from tts import speak_button
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(HERE, "sample_pitch.txt"), "r", encoding="utf-8") as f:
-    SAMPLE = f.read()
+WRITE_OWN = "✍️ Write my own pitch"
+
+
+def load_samples() -> dict:
+    """{label: pitch text}. The label is each file's first line, e.g. 'FleetShift — AI dispatch…'."""
+    paths = [os.path.join(HERE, "sample_pitch.txt")] + sorted(
+        glob.glob(os.path.join(HERE, "sample_pitches", "*.txt")))
+    samples = {}
+    for path in paths:
+        with open(path, "r", encoding="utf-8") as f:
+            text = f.read()
+        samples[text.strip().splitlines()[0].strip()] = text
+    return samples
+
+
+SAMPLES = load_samples()
+SAMPLE = next(iter(SAMPLES.values()))      # TiffinAI, the default
 
 MAX_CUSTOM = 3      # custom sharks a user can create
 MAX_PANEL = 6       # sharks per run: each one adds 2 Groq calls on the free tier
@@ -23,6 +40,12 @@ st.set_page_config(page_title="Pitch to the AI Sharks", page_icon="🦈", layout
 ss = st.session_state
 ss.setdefault("custom_sharks", [])
 ss.setdefault("panel", [s.name for s in SHARKS])
+ss.setdefault("pitch", SAMPLE)
+
+
+def load_sample():
+    ss.pitch = "" if ss.sample == WRITE_OWN else SAMPLES[ss.sample]
+    ss.pop("outcome", None)          # results belonged to the previous pitch
 
 
 def all_sharks():
@@ -99,9 +122,13 @@ if not os.getenv("GROQ_API_KEY"):
     )
     st.stop()
 
-pitch = st.text_area("Your pitch", value=SAMPLE, height=240, key="pitch",
-                     help="Say what you build, who it's for, how you make money, "
-                          "your traction, and your ask.")
+st.selectbox("Start from a sample pitch", [*SAMPLES, WRITE_OWN], key="sample",
+             on_change=load_sample,
+             help="Load one of the bundled pitches, or clear the box to write your own.")
+st.text_area("Your pitch", height=240, key="pitch",
+             placeholder="What do you build, who is it for, how do you make money, "
+                         "what traction do you have, and what's your ask?")
+speak_button(ss.pitch, key="speak_pitch", label="🔊 Listen to the pitch")
 
 panel = [by_name[n] for n in ss.panel if n in by_name]
 if not panel:
@@ -110,21 +137,37 @@ if not panel:
 if st.button("Face the Sharks 🦈", type="primary", disabled=not panel):
     try:
         with st.spinner(f"Checking your pitch, then {len(panel)} sharks deliberate…"):
-            result = run_panel(pitch, panel)
+            result = run_panel(ss.pitch, panel)
     except Exception as e:  # network, rate limit, bad key…
         st.error(f"The panel couldn't run: {e}")
         st.stop()
+    # Keep the outcome in session state so it stays on screen when the user clicks
+    # anything else (a listen button, the sidebar…), which reruns the script.
+    ss.outcome = {"result": result, "titles": {s.name: s.title for s in panel}}
 
+outcome = ss.get("outcome")
+if outcome:
+    result, titles = outcome["result"], outcome["titles"]
     guard = result["guard"]
     if not guard.is_pitch:
         st.warning(f"**The sharks won't hear this one.** {guard.reason}")
         if guard.tips:
             st.markdown("A pitch should include:\n" + "\n".join(f"- {t}" for t in guard.tips))
+        speak_button(" ".join(["The sharks won't hear this one.", guard.reason,
+                               "A pitch should include:", *[t + "." for t in guard.tips]]),
+                     key="speak_guard")
         st.stop()
 
-    titles = {s.name: s.title for s in panel}
+    def spoken_verdict(v) -> str:
+        invest = v.stance.upper().startswith("INVEST")
+        return (f"{v.shark}, {titles.get(v.shark, '')}. {'Invests' if invest else 'Passes'}. "
+                + (f"Offer: {v.offer}. " if v.offer else "") + v.reasoning)
+
     st.subheader("The verdicts")
-    for v in result["final"]:
+    speak_button(" ".join([spoken_verdict(v) for v in result["final"]]
+                          + ["The host. " + result["summary"]]),
+                 key="speak_all", label="🔊 Listen to everything")
+    for i, v in enumerate(result["final"]):
         invest = v.stance.upper().startswith("INVEST")
         with st.container(border=True):
             st.markdown(f"### {'💰' if invest else '🚫'} {v.shark} — {'INVEST' if invest else 'PASS'}")
@@ -132,7 +175,9 @@ if st.button("Face the Sharks 🦈", type="primary", disabled=not panel):
             if v.offer:
                 st.markdown(f"**Offer:** {v.offer}")
             st.write(v.reasoning)
+            speak_button(spoken_verdict(v), key=f"speak_shark_{i}")
 
     st.divider()
     st.markdown("### 🎤 The Host")
     st.info(result["summary"])
+    speak_button(result["summary"], key="speak_host", label="🔊 Listen to the host")

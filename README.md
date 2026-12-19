@@ -10,6 +10,7 @@ Built with **LangGraph** + **Groq** (free tier). The panel is orchestrated as a 
 - **Multi-agent systems** — five distinct investor personas (each an "agent" with its own lens)
 - **Coordination** — a graph runs them, lets them **react to each other** (the debate round), then a **host** synthesises
 - **Custom agents** — add your own shark from the UI (name, title, what it judges on, style) and pick who sits on the panel
+- **Read aloud** — 🔊 buttons read the pitch, each verdict, the host, or everything, using the browser's built-in speech (no API cost)
 - **Guardrails** — gibberish, too-short, repeated or prompt-injection input is rejected before the panel runs (rules first, then one LLM check)
 - **Structured output** — each shark returns a typed `Verdict` (stance / offer / reasoning) the UI renders as a card
 
@@ -48,7 +49,8 @@ streamlit run app.py      # the web UI — paste any pitch, face the sharks
 | `panel.py` | The LangGraph graph: `guard → panel → debate → host` (`run_panel`) |
 | `sample_pitch.txt` | A sample startup pitch (TiffinAI) |
 | `run.py` | CLI runner |
-| `app.py` | Streamlit UI |
+| `app.py` | Streamlit UI: sample pitch picker, panel picker, custom sharks, results |
+| `tts.py` | 🔊 Listen buttons — read pitch, verdicts and host aloud in the browser (Web Speech API, free) |
 | `test_offline.py` | Offline tests |
 | `sample_pitches/` | Three pitches that exercise different panel outcomes — see its README |
 
